@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Breast Cancer Detection</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #8fdfe6ff, #285662ff);
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px;
+    }
+
+    .container {
+      background: #ffffffff;
+      padding: 30px 40px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      max-width: 800px;
+      width: 100%;
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      margin-bottom: 20px;
+      font-size: 16px;
+    }
+
+    button {
+      background: #4facfe;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s ease;
+    }
+
+    button:hover {
+      background: #00c6ff;
+    }
+
+    .message {
+      margin-top: 20px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .cancer { color: red; }
+    .not-cancer { color: green; }
+    .error { color: darkorange; }
+
+    .message img {
+      margin-top: 15px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      max-width: 220px;
+    }
+
+    table {
+      margin-top: 20px;
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 10px;
+      border: 1px solid #ddd;
+      text-align: center;
+    }
+    th {
+      background: #f4f4f4;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Breast Cancer Detection</h1>
+  <form action="/predict" method="post">
+  <img src="{{ url_for('static', filename='images.jpg') }}" 
+       alt="Logo" style="width:700px; margin-bottom:20px;">
+
+
+  <!-- Input box -->
+  <input type="text" id="features" name="features" 
+         placeholder="Enter 31 features (comma or space separated)" required>
+
+  <!-- Buttons -->
+  <div style="margin-top:10px;">
+    <button type="submit">Predict</button>
+    <button type="button" onclick="clearInput()" style="background:#ff5c5c; margin-left:10px;">Clear</button>
+  </div>
+</form>
+
+<script>
+  function fillSample(value) {
+    if (value !== "") {
+      document.getElementById("features").value = value;
+    }
+  }
+  function clearInput() {
+    document.getElementById("features").value = "";
+    document.getElementById("sample").value = "";
+  }
+</script>
+
+    <!-- Result Display -->
+    {% if message %}
+      <div class="message 
+        {% if message.result == 'cancerous' %} cancer 
+        {% elif message.result == 'not cancerous' %} not-cancer 
+        {% else %} error {% endif %}">
+        
+        <p><strong>Result:</strong> {{ message.result }}</p>
+
+        {% if message.image %}
+          <img src="{{ url_for('static', filename=message.image) }}" alt="Result Image">
+        {% endif %}
+
+        <p>{{ message.note }}</p>
+      </div>
+    {% endif %}
+
+    <hr>
+
+  <h2>Prediction History</h2>
+{% if history %}
+  <div style="max-height:300px; overflow-y:auto; margin-top:15px; border:1px solid #ccc; border-radius:8px;">
+    <table style="width:100%; border-collapse:collapse;">
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Input Features</th>
+          <th>Result</th>
+          <th>Note</th>
+          <th>Image</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in history %}
+        <tr>
+          <td>{{ h.time }}</td>
+          <td>
+            <div style="max-width:250px; max-height:80px; overflow:auto; white-space:nowrap;">
+              {{ h.features }}
+            </div>
+          </td>
+          <td>{{ h.result }}</td>
+          <td>{{ h.note }}</td>
+          <td>
+            {% if h.image %}
+              <img src="{{ url_for('static', filename=h.image) }}" width="60">
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p>No predictions yet.</p>
+{% endif %}
+
+  </div>
+</body>
+</html>
